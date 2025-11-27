@@ -49,6 +49,18 @@
         #rotate-notice p {
             font-size: 18px;
             color: #aaa;
+            margin-bottom: 30px;
+        }
+
+        #rotate-notice .enter-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: #fff;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
         }
 
         @keyframes rotate-hint {
@@ -57,12 +69,20 @@
         }
 
         @media screen and (orientation: portrait) {
-            #rotate-notice {
+            #rotate-notice:not(.hidden) {
                 display: flex;
             }
-            #game-container {
+            #game-container:not(.force-show) {
                 display: none !important;
             }
+        }
+
+        #rotate-notice.hidden {
+            display: none !important;
+        }
+
+        #game-container.force-show {
+            display: flex !important;
         }
 
         /* 游戏容器 */
@@ -564,6 +584,7 @@
     <div id="rotate-notice">
         <div class="icon">📱</div>
         <p>请旋转手机以获得最佳体验</p>
+        <button class="enter-btn" id="force-enter-btn">直接进入游戏</button>
     </div>
 
     <!-- 游戏容器 -->
@@ -1063,6 +1084,12 @@
         document.getElementById('play-again-btn').addEventListener('click', () => {
             winModal.classList.remove('show');
             initGame();
+        });
+
+        // 强制进入游戏（竖屏时）
+        document.getElementById('force-enter-btn').addEventListener('click', () => {
+            document.getElementById('rotate-notice').classList.add('hidden');
+            document.getElementById('game-container').classList.add('force-show');
         });
 
         // 阻止双击缩放
