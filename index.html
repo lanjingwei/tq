@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>横屏极限套圈 (Landscape Hoop Stack)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0a0a1a;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 竖屏提示 */
+        #rotate-notice {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            z-index: 9999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+        }
+
+        #rotate-notice .icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: rotate-hint 2s ease-in-out infinite;
+        }
+
+        #rotate-notice p {
+            font-size: 18px;
+            color: #aaa;
+        }
+
+        @keyframes rotate-hint {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(90deg); }
+        }
+
+        @media screen and (orientation: portrait) {
+            #rotate-notice {
+                display: flex;
+            }
+            #game-container {
+                display: none !important;
+            }
+        }
+
+        /* 游戏容器 */
+        #game-container {
+            width: 100%;
+            height: 100%;
+            max-width: 844px;
+            max-height: 390px;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(180deg, #0d1b2a 0%, #1b263b 50%, #0d1b2a 100%);
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        /* 手机端全屏 */
+        @media screen and (max-width: 900px) {
+            #game-container {
+                max-width: 100%;
+                max-height: 100%;
+                border-radius: 0;
+                box-shadow: none;
+            }
+        }
+
+        /* 顶部信息栏 */
+        #header {
+            height: 56px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            border-bottom: 2px solid #0f3460;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        #header h1 {
+            color: #fff;
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #header h1::before {
+            content: '';
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 统计信息区域 */
+        #header .stats {
+            display: flex;
+            gap: 24px;
+            color: #8892b0;
+            font-size: 14px;
+        }
+
+        #header .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.05);
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        #header .stat-item .icon {
+            font-size: 16px;
+        }
+
+        #header .stat-item .label {
+            color: #8892b0;
+            font-size: 12px;
+        }
+
+        #header .stat-item .value {
+            color: #64ffda;
+            font-weight: 600;
+            font-size: 15px;
+            min-width: 45px;
+            text-align: center;
+            font-family: 'Consolas', 'Monaco', monospace;
+        }
+
+        #header button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        #header button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        #header button:active {
+            transform: translateY(0);
+        }
+
+        /* 游戏区域 - 木纹桌面 */
+        #game-area {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding: 15px 2.5% 0;
+            gap: 4px;
+            background: 
+                linear-gradient(90deg, rgba(0,0,0,0.1) 1px, transparent 1px),
+                linear-gradient(180deg, 
+                    #5d4037 0%, 
+                    #6d4c41 20%, 
+                    #5d4037 40%, 
+                    #4e342e 60%, 
+                    #5d4037 80%, 
+                    #6d4c41 100%);
+            background-size: 80px 100%, 100% 100%;
+            box-shadow: inset 0 5px 15px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        /* 一体式木制底座 */
+        #game-area::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: 
+                linear-gradient(180deg, 
+                    #8d6e63 0%, 
+                    #6d4c41 30%, 
+                    #5d4037 60%, 
+                    #4e342e 85%, 
+                    #3e2723 100%);
+            box-shadow: 
+                inset 0 3px 6px rgba(255,255,255,0.15),
+                inset 0 -3px 6px rgba(0,0,0,0.3),
+                0 -2px 10px rgba(0,0,0,0.3);
+        }
+
+        /* 底座木纹 */
+        #game-area::before {
+            content: '';
+            position: absolute;
+            bottom: 5px;
+            left: 10px;
+            right: 10px;
+            height: 30px;
+            background: 
+                repeating-linear-gradient(90deg, 
+                    transparent 0px, 
+                    rgba(0,0,0,0.05) 1px, 
+                    transparent 2px, 
+                    transparent 15px);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* 轴容器 */
+        .pole-container {
+            flex: 1;
+            max-width: 70px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.15s;
+        }
+
+        .pole-container:hover {
+            transform: scale(1.02);
+        }
+
+        .pole-container.selected {
+            transform: scale(1.03);
+        }
+
+        .pole-container.selected::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 2px solid rgba(100, 200, 255, 0.6);
+            box-shadow: 0 0 15px rgba(100, 200, 255, 0.3);
+        }
+
+        .pole-container.invalid {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-5px); }
+            40% { transform: translateX(5px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        /* 木制轴 */
+        .pole-bg {
+            position: absolute;
+            bottom: 40px;
+            width: 10px;
+            height: calc(100% - 65px);
+            background: 
+                linear-gradient(180deg, 
+                    #d7ccc8 0%, 
+                    #a1887f 5%, 
+                    #8d6e63 15%, 
+                    #6d4c41 50%, 
+                    #5d4037 85%, 
+                    #4e342e 100%);
+            border-radius: 5px 5px 0 0;
+            box-shadow: 
+                inset 2px 0 3px rgba(255,255,255,0.2),
+                inset -2px 0 3px rgba(0,0,0,0.3),
+                2px 0 5px rgba(0,0,0,0.3),
+                -2px 0 5px rgba(0,0,0,0.3);
+        }
+
+        /* 轴顶部圆头 */
+        .pole-bg::before {
+            content: '';
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 14px;
+            background: 
+                radial-gradient(circle at 30% 30%, 
+                    #d7ccc8 0%, 
+                    #a1887f 30%, 
+                    #6d4c41 70%, 
+                    #4e342e 100%);
+            border-radius: 50%;
+            box-shadow: 
+                0 2px 4px rgba(0,0,0,0.4),
+                inset 0 -2px 4px rgba(0,0,0,0.3),
+                inset 0 2px 4px rgba(255,255,255,0.2);
+        }
+
+        /* 底座已移除，使用一体式底座 */
+        .pole-base {
+            display: none;
+        }
+
+        /* 套圈容器 */
+        .hoops-container {
+            position: absolute;
+            bottom: 40px;
+            width: 100%;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            gap: 2px;
+        }
+
+        /* 套圈 */
+        .hoop {
+            width: 85%;
+            height: 22px;
+            border-radius: 11px;
+            box-shadow: 
+                inset 0 3px 6px rgba(255,255,255,0.3),
+                inset 0 -3px 6px rgba(0,0,0,0.2),
+                0 2px 4px rgba(0,0,0,0.3);
+            transition: transform 0.2s ease, box-shadow 0.2s;
+            position: relative;
+        }
+
+        .hoop::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 10%;
+            width: 80%;
+            height: 6px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            border-radius: 3px;
+        }
+
+        .hoop.floating {
+            transform: translateY(-15px);
+            box-shadow: 
+                inset 0 3px 6px rgba(255,255,255,0.3),
+                inset 0 -3px 6px rgba(0,0,0,0.2),
+                0 8px 20px rgba(0,0,0,0.4),
+                0 0 20px currentColor;
+            animation: float 0.6s ease-in-out infinite alternate;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(-15px); }
+            100% { transform: translateY(-20px); }
+        }
+
+        /* 6种高对比度颜色 */
+        .hoop.color-0 { background: linear-gradient(180deg, #ff0000 0%, #cc0000 100%); color: #ff0000; } /* 纯红 */
+        .hoop.color-1 { background: linear-gradient(180deg, #00ff00 0%, #00cc00 100%); color: #00ff00; } /* 纯绿 */
+        .hoop.color-2 { background: linear-gradient(180deg, #ffff00 0%, #e6e600 100%); color: #ffff00; } /* 纯黄 */
+        .hoop.color-3 { background: linear-gradient(180deg, #0066ff 0%, #0052cc 100%); color: #0066ff; } /* 纯蓝 */
+        .hoop.color-4 { background: linear-gradient(180deg, #8B4513 0%, #5D2E0C 100%); color: #8B4513; } /* 深褐色 */
+        .hoop.color-5 { background: linear-gradient(180deg, #ffffff 0%, #e6e6e6 100%); color: #ffffff; border: 1px solid rgba(255,255,255,0.3); } /* 纯白 */
+
+        /* 完成的轴 - 序号变金色 */
+        .pole-container.completed .pole-number {
+            background: linear-gradient(180deg, 
+                #ffd700 0%, 
+                #ffec8b 30%, 
+                #daa520 50%, 
+                #ffd700 70%, 
+                #b8860b 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            filter: drop-shadow(0 0 3px rgba(255,215,0,0.8));
+        }
+
+        /* 胜利弹窗 */
+        #win-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        #win-modal.show {
+            display: flex;
+        }
+
+        #win-modal .content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 40px 60px;
+            border-radius: 20px;
+            text-align: center;
+            border: 2px solid rgba(100, 200, 255, 0.3);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        #win-modal h2 {
+            color: #4fc3f7;
+            font-size: 36px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(100, 200, 255, 0.5);
+        }
+
+        #win-modal p {
+            color: #aaa;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        #win-modal button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: #fff;
+            padding: 15px 40px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        #win-modal button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        /* 银色序号 - 镶嵌在木制底座中 */
+        .pole-number {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14px;
+            font-weight: bold;
+            font-family: 'Georgia', serif;
+            color: transparent;
+            background: linear-gradient(180deg, 
+                #ffffff 0%, 
+                #c0c0c0 30%, 
+                #a8a8a8 50%, 
+                #c0c0c0 70%, 
+                #808080 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            text-shadow: 
+                0 1px 1px rgba(0,0,0,0.5),
+                0 -1px 0 rgba(255,255,255,0.3);
+            z-index: 10;
+            filter: drop-shadow(0 1px 1px rgba(0,0,0,0.5));
+        }
+
+        /* 拖拽中的轴 - 无特效 */
+        .pole-container.drag-over {
+            transform: none;
+        }
+
+        /* 拖拽预览 */
+        #drag-preview {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+            display: none;
+            flex-direction: column-reverse;
+            align-items: center;
+            gap: 2px;
+            opacity: 0.9;
+            transform: translate(-50%, -100%);
+        }
+
+        #drag-preview .hoop {
+            width: 60px;
+        }
+
+        /* 被拖拽的套圈半透明 */
+        .hoop.dragging {
+            opacity: 0.3;
+        }
+
+        /* 错误提示 */
+        #toast {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: rgba(255, 82, 82, 0.95);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 4px 20px rgba(255, 82, 82, 0.4);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 2000;
+            white-space: nowrap;
+        }
+
+        #toast.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        #toast.success {
+            background: rgba(76, 175, 80, 0.95);
+            box-shadow: 0 4px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        /* 可拖拽的套圈 */
+        .hoop.draggable {
+            cursor: grab;
+        }
+
+        .hoop.draggable:active {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+<body>
+    <!-- 竖屏提示 -->
+    <div id="rotate-notice">
+        <div class="icon">📱</div>
+        <p>请旋转手机以获得最佳体验</p>
+    </div>
+
+    <!-- 游戏容器 -->
+    <div id="game-container">
+        <div id="header">
+            <h1>横屏极限套圈</h1>
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="icon">⏱️</span>
+                    <span class="label">用时</span>
+                    <span class="value" id="timer">00:00</span>
+                </div>
+                <div class="stat-item">
+                    <span class="icon">👆</span>
+                    <span class="label">步数</span>
+                    <span class="value" id="moves">0</span>
+                </div>
+            </div>
+            <button id="restart-btn">
+                <span>🔄</span>
+                <span>重新开始</span>
+            </button>
+        </div>
+        <div id="game-area"></div>
+    </div>
+
+    <!-- 胜利弹窗 -->
+    <div id="win-modal">
+        <div class="content">
+            <h2>🎉 恭喜通关！</h2>
+            <p>用时: <span id="final-time">00:00</span> | 步数: <span id="final-moves">0</span></p>
+            <button id="play-again-btn">再玩一次</button>
+        </div>
+    </div>
+
+    <!-- 拖拽预览 -->
+    <div id="drag-preview"></div>
+
+    <!-- 错误提示 -->
+    <div id="toast"></div>
+
+    <script>
+        // 游戏配置
+        const CONFIG = {
+            POLES: 14,
+            MAX_HOOPS: 10,
+            COLORS: 6,
+            HOOPS_PER_COLOR: 20,
+            INITIAL_POLES: 12,
+            EMPTY_POLES: 2
+        };
+
+        // 游戏状态
+        let gameState = {
+            poles: [],
+            moves: 0,
+            startTime: null,
+            timerInterval: null,
+            isRunning: false
+        };
+
+        // 拖拽状态
+        let dragState = {
+            isDragging: false,
+            sourcePoleIndex: null,
+            dragCount: 0,
+            dragColor: null
+        };
+
+        // DOM 元素
+        const gameArea = document.getElementById('game-area');
+        const movesDisplay = document.getElementById('moves');
+        const timerDisplay = document.getElementById('timer');
+        const winModal = document.getElementById('win-modal');
+        const finalMovesDisplay = document.getElementById('final-moves');
+        const finalTimeDisplay = document.getElementById('final-time');
+        const dragPreview = document.getElementById('drag-preview');
+        const toast = document.getElementById('toast');
+
+        // 格式化时间 (秒 -> MM:SS)
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // 开始计时
+        function startTimer() {
+            if (gameState.isRunning) return;
+            gameState.isRunning = true;
+            gameState.startTime = Date.now();
+            gameState.timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - gameState.startTime) / 1000);
+                timerDisplay.textContent = formatTime(elapsed);
+            }, 1000);
+        }
+
+        // 停止计时
+        function stopTimer() {
+            gameState.isRunning = false;
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+                gameState.timerInterval = null;
+            }
+        }
+
+        // 获取当前用时
+        function getElapsedTime() {
+            if (!gameState.startTime) return '00:00';
+            const elapsed = Math.floor((Date.now() - gameState.startTime) / 1000);
+            return formatTime(elapsed);
+        }
+
+        // 显示提示
+        let toastTimeout = null;
+        function showToast(message, isSuccess = false) {
+            clearTimeout(toastTimeout);
+            toast.textContent = message;
+            toast.className = 'show' + (isSuccess ? ' success' : '');
+            toastTimeout = setTimeout(() => {
+                toast.className = '';
+            }, 2000);
+        }
+
+        // 获取顶部连续同色套圈数量
+        function getTopSameColorCount(pole) {
+            if (pole.length === 0) return 0;
+            const topColor = pole[pole.length - 1];
+            let count = 0;
+            for (let i = pole.length - 1; i >= 0; i--) {
+                if (pole[i] === topColor) {
+                    count++;
+                } else {
+                    break;
+                }
+            }
+            return count;
+        }
+
+        // 初始化游戏
+        function initGame() {
+            // 停止之前的计时器
+            stopTimer();
+            
+            gameState = {
+                poles: [],
+                moves: 0,
+                startTime: null,
+                timerInterval: null,
+                isRunning: false
+            };
+            
+            dragState = {
+                isDragging: false,
+                sourcePoleIndex: null,
+                dragCount: 0,
+                dragColor: null
+            };
+            
+            movesDisplay.textContent = '0';
+            timerDisplay.textContent = '00:00';
+            
+            // 创建所有套圈 (6色 x 20个 = 120个)
+            const allHoops = [];
+            for (let color = 0; color < CONFIG.COLORS; color++) {
+                for (let i = 0; i < CONFIG.HOOPS_PER_COLOR; i++) {
+                    allHoops.push(color);
+                }
+            }
+            
+            // Fisher-Yates 洗牌算法
+            for (let i = allHoops.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [allHoops[i], allHoops[j]] = [allHoops[j], allHoops[i]];
+            }
+            
+            // 分配到前12条轴
+            for (let i = 0; i < CONFIG.POLES; i++) {
+                if (i < CONFIG.INITIAL_POLES) {
+                    const start = i * CONFIG.MAX_HOOPS;
+                    gameState.poles.push(allHoops.slice(start, start + CONFIG.MAX_HOOPS));
+                } else {
+                    gameState.poles.push([]);
+                }
+            }
+            
+            renderGame();
+        }
+
+        // 渲染游戏
+        function renderGame() {
+            gameArea.innerHTML = '';
+            
+            gameState.poles.forEach((pole, index) => {
+                const poleContainer = document.createElement('div');
+                poleContainer.className = 'pole-container';
+                poleContainer.dataset.index = index;
+                
+                // 检查是否完成
+                if (pole.length === CONFIG.MAX_HOOPS && pole.every(h => h === pole[0])) {
+                    poleContainer.classList.add('completed');
+                }
+                
+                // 轴编号
+                const poleNumber = document.createElement('div');
+                poleNumber.className = 'pole-number';
+                poleNumber.textContent = index + 1;
+                poleContainer.appendChild(poleNumber);
+                
+                // 轴背景
+                const poleBg = document.createElement('div');
+                poleBg.className = 'pole-bg';
+                poleContainer.appendChild(poleBg);
+                
+                // 底座
+                const poleBase = document.createElement('div');
+                poleBase.className = 'pole-base';
+                poleContainer.appendChild(poleBase);
+                
+                // 套圈容器
+                const hoopsContainer = document.createElement('div');
+                hoopsContainer.className = 'hoops-container';
+                
+                // 计算顶部同色数量
+                const topSameCount = getTopSameColorCount(pole);
+                
+                pole.forEach((color, hoopIndex) => {
+                    const hoop = document.createElement('div');
+                    hoop.className = `hoop color-${color}`;
+                    hoop.dataset.poleIndex = index;
+                    hoop.dataset.hoopIndex = hoopIndex;
+                    
+                    // 顶部连续同色的套圈可拖拽
+                    if (hoopIndex >= pole.length - topSameCount) {
+                        hoop.classList.add('draggable');
+                        
+                        // 如果正在拖拽且是源轴的顶部套圈
+                        if (dragState.isDragging && dragState.sourcePoleIndex === index) {
+                            if (hoopIndex >= pole.length - dragState.dragCount) {
+                                hoop.classList.add('dragging');
+                            }
+                        }
+                    }
+                    
+                    hoopsContainer.appendChild(hoop);
+                });
+                
+                poleContainer.appendChild(hoopsContainer);
+                gameArea.appendChild(poleContainer);
+            });
+        }
+
+        // 开始拖拽
+        function startDrag(e, poleIndex, hoopIndex) {
+            const pole = gameState.poles[poleIndex];
+            if (pole.length === 0) return;
+            
+            const topColor = pole[pole.length - 1];
+            const topSameCount = getTopSameColorCount(pole);
+            
+            // 计算从点击位置到顶部的同色套圈数量
+            const clickedFromTop = pole.length - 1 - hoopIndex;
+            const dragCount = Math.min(topSameCount, clickedFromTop + 1);
+            
+            if (dragCount <= 0) return;
+            
+            dragState = {
+                isDragging: true,
+                sourcePoleIndex: poleIndex,
+                dragCount: dragCount,
+                dragColor: topColor
+            };
+            
+            // 创建拖拽预览
+            dragPreview.innerHTML = '';
+            for (let i = 0; i < dragCount; i++) {
+                const hoop = document.createElement('div');
+                hoop.className = `hoop color-${topColor}`;
+                dragPreview.appendChild(hoop);
+            }
+            dragPreview.style.display = 'flex';
+            
+            updateDragPosition(e);
+            renderGame();
+        }
+
+        // 更新拖拽位置
+        function updateDragPosition(e) {
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            dragPreview.style.left = clientX + 'px';
+            dragPreview.style.top = clientY + 'px';
+        }
+
+        // 获取目标轴索引
+        function getTargetPoleIndex(e) {
+            const clientX = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
+            const clientY = e.changedTouches ? e.changedTouches[0].clientY : e.clientY;
+            
+            const poles = document.querySelectorAll('.pole-container');
+            for (const pole of poles) {
+                const rect = pole.getBoundingClientRect();
+                if (clientX >= rect.left && clientX <= rect.right &&
+                    clientY >= rect.top && clientY <= rect.bottom) {
+                    return parseInt(pole.dataset.index);
+                }
+            }
+            return null;
+        }
+
+        // 结束拖拽
+        function endDrag(e) {
+            if (!dragState.isDragging) return;
+            
+            const targetIndex = getTargetPoleIndex(e);
+            
+            // 清除拖拽状态
+            dragPreview.style.display = 'none';
+            document.querySelectorAll('.pole-container.drag-over').forEach(el => {
+                el.classList.remove('drag-over');
+            });
+            
+            if (targetIndex === null) {
+                // 没有放在任何轴上
+                showToast('⚠️ 请将套圈放置在轴上');
+            } else if (targetIndex === dragState.sourcePoleIndex) {
+                // 放回原位，不做任何提示
+            } else {
+                // 尝试移动
+                tryMove(dragState.sourcePoleIndex, targetIndex, dragState.dragCount);
+            }
+            
+            dragState = {
+                isDragging: false,
+                sourcePoleIndex: null,
+                dragCount: 0,
+                dragColor: null
+            };
+            
+            renderGame();
+        }
+
+        // 尝试移动
+        function tryMove(sourceIndex, targetIndex, count) {
+            const sourcePole = gameState.poles[sourceIndex];
+            const targetPole = gameState.poles[targetIndex];
+            const movingColor = sourcePole[sourcePole.length - 1];
+            
+            // 检查目标轴是否有足够空间
+            const availableSpace = CONFIG.MAX_HOOPS - targetPole.length;
+            if (availableSpace === 0) {
+                showToast('❌ 目标轴已满，无法放置');
+                shakeTarget(targetIndex);
+                return;
+            }
+            
+            if (availableSpace < count) {
+                showToast(`❌ 空间不足，只能放置 ${availableSpace} 个套圈`);
+                shakeTarget(targetIndex);
+                return;
+            }
+            
+            // 检查颜色是否匹配
+            if (targetPole.length > 0) {
+                const targetTopColor = targetPole[targetPole.length - 1];
+                if (targetTopColor !== movingColor) {
+                    const colorNames = ['红色', '绿色', '黄色', '蓝色', '褐色', '白色'];
+                    showToast(`❌ 颜色不匹配：目标是${colorNames[targetTopColor]}，移动的是${colorNames[movingColor]}`);
+                    shakeTarget(targetIndex);
+                    return;
+                }
+            }
+            
+            // 第一次移动时启动计时器
+            if (!gameState.isRunning) {
+                startTimer();
+            }
+            
+            // 执行移动
+            const hoopsToMove = sourcePole.splice(sourcePole.length - count, count);
+            targetPole.push(...hoopsToMove);
+            
+            gameState.moves++;
+            movesDisplay.textContent = gameState.moves;
+            
+            // 检查胜利
+            checkWin();
+        }
+
+        // 震动目标轴
+        function shakeTarget(index) {
+            setTimeout(() => {
+                const poleElement = document.querySelector(`.pole-container[data-index="${index}"]`);
+                if (poleElement) {
+                    poleElement.classList.add('invalid');
+                    setTimeout(() => {
+                        poleElement.classList.remove('invalid');
+                    }, 400);
+                }
+            }, 50);
+        }
+
+        // 更新悬停状态
+        function updateHoverState(e) {
+            if (!dragState.isDragging) return;
+            
+            document.querySelectorAll('.pole-container.drag-over').forEach(el => {
+                el.classList.remove('drag-over');
+            });
+            
+            const targetIndex = getTargetPoleIndex(e);
+            if (targetIndex !== null && targetIndex !== dragState.sourcePoleIndex) {
+                const poleElement = document.querySelector(`.pole-container[data-index="${targetIndex}"]`);
+                if (poleElement) {
+                    poleElement.classList.add('drag-over');
+                }
+            }
+        }
+
+        // 检查胜利
+        function checkWin() {
+            let completedPoles = 0;
+            let emptyPoles = 0;
+            
+            gameState.poles.forEach(pole => {
+                if (pole.length === 0) {
+                    emptyPoles++;
+                } else if (pole.length === CONFIG.MAX_HOOPS && pole.every(h => h === pole[0])) {
+                    completedPoles++;
+                }
+            });
+            
+            if (completedPoles === CONFIG.INITIAL_POLES && emptyPoles === CONFIG.EMPTY_POLES) {
+                // 停止计时器
+                stopTimer();
+                
+                setTimeout(() => {
+                    finalTimeDisplay.textContent = getElapsedTime();
+                    finalMovesDisplay.textContent = gameState.moves;
+                    winModal.classList.add('show');
+                }, 300);
+            }
+        }
+
+        // 事件处理 - 鼠标
+        gameArea.addEventListener('mousedown', (e) => {
+            const hoop = e.target.closest('.hoop.draggable');
+            if (hoop) {
+                e.preventDefault();
+                const poleIndex = parseInt(hoop.dataset.poleIndex);
+                const hoopIndex = parseInt(hoop.dataset.hoopIndex);
+                startDrag(e, poleIndex, hoopIndex);
+            }
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (dragState.isDragging) {
+                e.preventDefault();
+                updateDragPosition(e);
+                updateHoverState(e);
+            }
+        });
+
+        document.addEventListener('mouseup', (e) => {
+            if (dragState.isDragging) {
+                endDrag(e);
+            }
+        });
+
+        // 事件处理 - 触摸
+        gameArea.addEventListener('touchstart', (e) => {
+            const hoop = e.target.closest('.hoop.draggable');
+            if (hoop) {
+                e.preventDefault();
+                const poleIndex = parseInt(hoop.dataset.poleIndex);
+                const hoopIndex = parseInt(hoop.dataset.hoopIndex);
+                startDrag(e, poleIndex, hoopIndex);
+            }
+        }, { passive: false });
+
+        document.addEventListener('touchmove', (e) => {
+            if (dragState.isDragging) {
+                e.preventDefault();
+                updateDragPosition(e);
+                updateHoverState(e);
+            }
+        }, { passive: false });
+
+        document.addEventListener('touchend', (e) => {
+            if (dragState.isDragging) {
+                endDrag(e);
+            }
+        });
+
+        // 事件绑定
+        document.getElementById('restart-btn').addEventListener('click', initGame);
+        document.getElementById('play-again-btn').addEventListener('click', () => {
+            winModal.classList.remove('show');
+            initGame();
+        });
+
+        // 阻止双击缩放
+        document.addEventListener('dblclick', (e) => {
+            e.preventDefault();
+        }, { passive: false });
+
+        // 启动游戏
+        initGame();
+    </script>
+</body>
+</html>
